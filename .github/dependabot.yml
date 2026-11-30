@@ -6,6 +6,11 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    ignore:
+      # @cloudflare/vitest-pool-workers 0.23.0 peers vitest ^4.1.0; vitest 5 can't start the pool.
+      # Remove once pool-workers supports vitest 5.
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-minor-patch:
         applies-to: version-updates
