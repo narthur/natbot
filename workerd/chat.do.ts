@@ -174,7 +174,14 @@ test("the forget schedule firing destroys the Conversation the same way", async 
   try {
     const fired = await runDurableObjectAlarm(stub);
     expect(fired).toBe(true);
-    await expect(runInDurableObject(stub, async () => {})).rejects.toThrow("destroyed");
+    // destroy() called from inside an alarm no longer aborts the Durable Object at once: agents defers the abort
+    // until ~500ms after the alarm returns (ABORT_AFTER_ALARM_MS), so poll until the id refuses work.
+    await vi.waitFor(
+      async () => {
+        await expect(runInDurableObject(stub, async () => {})).rejects.toThrow("destroyed");
+      },
+      { timeout: 5_000, interval: 100 },
+    );
   } finally {
     vi.useRealTimers();
   }
